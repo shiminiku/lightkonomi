@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends aria2 ca-certif
 ## サードパーティーライブラリは変更が少ないので、先にダウンロード処理を実行してビルドキャッシュを効かせる
 WORKDIR /
 ## リリース版用
-RUN aria2c -x10 https://github.com/shiminiku/lightkonomi/releases/download/v0.14.1/thirdparty-linux.tar.xz.zip
+RUN aria2c -x10 https://github.com/shiminiku/lightkonomi/releases/download/v0.14.1/thirdparty-linux.tar.xz
 RUN tar xvf thirdparty-linux.tar.xz
 ## 開発版 (0.xx.x-dev) 用
 # RUN aria2c -x10 https://nightly.link/tsukumijima/KonomiTV/actions/runs/27093421017/thirdparty-linux.tar.xz.zip
@@ -40,26 +40,26 @@ FROM ubuntu:22.04
 ENV TZ=Asia/Tokyo
 
 # apt-get に対話的に設定を確認されないための設定
-ENV DEBIAN_FRONTEND=noninteractive
+# ENV DEBIAN_FRONTEND=noninteractive
 
 # パッケージをアップデート
-RUN apt-get update && \
-    # いい感じに必要なパッケージをインストール
-    apt-get install -y --no-install-recommends ca-certificates curl git gpg tzdata && \
-    # 利用可能なパッケージをアップグレード
-    apt-get upgrade -y && \
-    # 実行時イメージなので RUN の最後に掃除する
-    apt-get -y autoremove && \
-    apt-get -y clean && \
-    rm -rf /var/lib/apt/lists/* && \
-    rm -rf /tmp/*
+# RUN apt-get update && \
+#     # いい感じに必要なパッケージをインストール
+#     apt-get install -y --no-install-recommends ca-certificates curl git gpg tzdata && \
+#     # 利用可能なパッケージをアップグレード
+#     apt-get upgrade -y && \
+#     # 実行時イメージなので RUN の最後に掃除する
+#     apt-get -y autoremove && \
+#     apt-get -y clean && \
+#     rm -rf /var/lib/apt/lists/* && \
+#     rm -rf /tmp/*
 
 # ダウンロードしておいたサードパーティーライブラリをコピー
 WORKDIR /code/server/
 COPY --from=thirdparty-downloader /thirdparty/ /code/server/thirdparty/
 
 # Poetry の依存パッケージリストだけをコピー
-COPY ./server/pyproject.toml ./server/poetry.lock ./server/poetry.toml /code/server/
+COPY ./KonomiTV/server/pyproject.toml ./KonomiTV/server/poetry.lock ./KonomiTV/server/poetry.toml /code/server/
 
 # 依存パッケージを poetry でインストール
 ## 仮想環境 (.venv) をプロジェクト直下に作成する
@@ -67,13 +67,13 @@ RUN /code/server/thirdparty/Python/bin/python -m poetry env use /code/server/thi
     /code/server/thirdparty/Python/bin/python -m poetry install --only main --no-root
 
 # サーバーのソースコードをコピー
-COPY ./server/ /code/server/
+COPY ./KonomiTV/server/ /code/server/
 
 # クライアントのビルド成果物 (dist) だけをコピー
 COPY ./KonomiTV/client/dist/ /code/client/dist/
 
 # config.example.yaml をコピー
-COPY ./config.example.yaml /code/config.example.yaml
+COPY ./KonomiTV/config.example.yaml /code/config.example.yaml
 
 # KonomiTV サーバーを起動
 ENTRYPOINT ["/code/server/.venv/bin/python", "KonomiTV.py"]
