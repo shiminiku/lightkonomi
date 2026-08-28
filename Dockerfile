@@ -39,21 +39,6 @@ FROM ubuntu:22.04
 # タイムゾーンを東京に設定
 ENV TZ=Asia/Tokyo
 
-# apt-get に対話的に設定を確認されないための設定
-# ENV DEBIAN_FRONTEND=noninteractive
-
-# パッケージをアップデート
-# RUN apt-get update && \
-#     # いい感じに必要なパッケージをインストール
-#     apt-get install -y --no-install-recommends ca-certificates curl git gpg tzdata && \
-#     # 利用可能なパッケージをアップグレード
-#     apt-get upgrade -y && \
-#     # 実行時イメージなので RUN の最後に掃除する
-#     apt-get -y autoremove && \
-#     apt-get -y clean && \
-#     rm -rf /var/lib/apt/lists/* && \
-#     rm -rf /tmp/*
-
 # ダウンロードしておいたサードパーティーライブラリをコピー
 WORKDIR /code/server/
 COPY --from=thirdparty-downloader /thirdparty/ /code/server/thirdparty/
